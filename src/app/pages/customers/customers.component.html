@@ -1,0 +1,137 @@
+<div class="customers-page">
+  <p-toast></p-toast>
+  <div class="header">
+    <div class="title-group">
+      <h1>Customer Database</h1>
+      <p>Manage your loyal customers and their spending habits.</p>
+    </div>
+  </div>
+
+  <div class="card-modern mt-3">
+    <p-table #dt [value]="customers" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50]" 
+      responsiveLayout="stack" breakpoint="960px" styleClass="p-datatable-sm modern-table"
+      [globalFilterFields]="['name', 'email', 'phone', 'id']">
+      
+      <ng-template #caption>
+        <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-2 p-3">
+            <h3 class="m-0">Customer Lists</h3>
+            <div class="search-action-group">
+                <p-iconfield>
+                    <p-inputicon class="pi pi-search"></p-inputicon>
+                    <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                        placeholder="Search customers..." class="w-full" />
+                </p-iconfield>
+            </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Customer</th>
+          <th>Contact</th>
+          <th class="text-center">Orders</th>
+          <th class="text-right">Total Spent</th>
+          <th class="text-center" style="width: 80px">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-customer let-columns="columns">
+        <tr>
+          <td>
+            <span class="p-column-title">Customer</span>
+            <div class="customer-cell">
+              <div class="avatar">{{ customer.name.charAt(0) }}</div>
+              <div class="info">
+                <span class="name">{{ customer.name }}</span>
+                <small class="id">{{ customer.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="p-column-title">Contact</span>
+            <div class="contact-cell">
+              <span><i class="pi pi-envelope mr-1"></i>{{ customer.email }}</span>
+              <span><i class="pi pi-phone mr-1"></i>{{ customer.phone }}</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="p-column-title">Orders</span>
+            <p-tag [value]="customer.totalOrders" severity="info"></p-tag>
+          </td>
+          <td class="text-right font-bold">
+            <span class="p-column-title">Total Spent</span>
+            {{ customer.totalSpent | currency:'INR' }}
+          </td>
+          <td class="text-center">
+            <span class="p-column-title">Action</span>
+            <div class="flex justify-content-center gap-2">
+              <button pButton icon="pi pi-eye" class="p-button-rounded p-button-text p-button-primary" 
+                      pTooltip="View Details" tooltipPosition="left"
+                      (click)="editCustomer(customer)"></button>
+              <button pButton icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger" 
+                      pTooltip="Delete Customer" tooltipPosition="left"
+                      (click)="deleteCustomer(customer)"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="text-center" style="padding: 4rem;">
+            <div class="empty-state flex flex-column align-items-center justify-content-center">
+              <div class="empty-icon-box bg-slate-50 text-slate-400 mb-4">
+                <i class="pi pi-users" style="font-size: 3rem;"></i>
+              </div>
+              <div style="font-size: 1.5rem; color: #475569; font-weight: 700;">No record found</div>
+              <p style="color: #94a3b8; margin-top: 0.5rem; max-width: 300px;">Your customer database is currently empty. Add your first customer to get started.</p>
+              <button pButton label="Add First Customer" icon="pi pi-user-plus" class="p-button-text mt-3" (click)="openNew()"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-dialog [(visible)]="showDialog" [header]="editingCustomerId ? 'Edit Customer' : 'Add New Customer'" 
+            [modal]="true" [style]="{width: '550px', maxWidth: '95vw'}" styleClass="p-fluid modern-dialog" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="content">
+      <form [formGroup]="customerForm" id="customerForm">
+        <div class="field mb-4">
+          <label class="premium-label" for="name">Name <span class="required-mark">*</span></label>
+          <input pInputText id="name" formControlName="name" placeholder="Full name" />
+        </div>
+
+        <div class="premium-grid mb-4">
+          <div class="premium-col field">
+            <label class="premium-label" for="email">Email <span class="required-mark">*</span></label>
+            <input pInputText id="email" formControlName="email" placeholder="customer@example.com" />
+          </div>
+          <div class="premium-col field">
+            <label class="premium-label" for="phone">Phone <span class="required-mark">*</span></label>
+            <input pInputText id="phone" formControlName="phone" placeholder="+91 ..." />
+          </div>
+        </div>
+
+        <div class="field mb-4">
+          <label class="premium-label" for="address">Address</label>
+          <input pInputText id="address" formControlName="address" placeholder="Physical address" />
+        </div>
+
+        <div class="field mb-0">
+          <label class="premium-label" for="notes">Notes <span class="optional-mark">(Optional)</span></label>
+          <textarea pInputTextarea id="notes" formControlName="notes" rows="3" placeholder="Any internal notes..."></textarea>
+        </div>
+      </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-end gap-2 p-3">
+        <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text p-button-secondary p-button-rounded" 
+          (click)="showDialog = false"></button>
+        @if (!isViewOnly) {
+        <button pButton pRipple [label]="editingCustomerId ? 'Update Info' : 'Add Customer'" 
+          [icon]="editingCustomerId ? 'pi pi-save' : 'pi-plus'" 
+          class="p-button-rounded shadow-2" 
+          (click)="saveCustomer()" [disabled]="customerForm.invalid"></button> 
+        }
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

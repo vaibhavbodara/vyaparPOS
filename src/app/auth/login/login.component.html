@@ -1,0 +1,96 @@
+<div class="auth-container">
+  <div class="auth-box">
+    <!-- Left Side: Visual/Branding -->
+    <div class="auth-visual">
+      <div class="visual-overlay"></div>
+      <div class="visual-content">
+        <div class="brand">
+          <i class="pi pi-shopping-cart brand-icon"></i>
+          <span class="brand-name">VyaparPOS</span>
+        </div>
+        <div class="promo-text">
+          <h1>Modern POS for Modern Business</h1>
+          <p>Streamline your retail operations with our all-in-one solution.</p>
+        </div>
+        <div class="visual-footer">
+          <span>&copy; 2026 VyaparPOS. All rights reserved.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: Login Form -->
+    <div class="auth-form-container">
+      <div class="mobile-brand-container">
+        <img src="/logo.svg" alt="VyaparPOS Logo" class="mobile-logo">
+      </div>
+      <div class="auth-form-header">
+        <h2>Welcome Back</h2>
+        <p>Please enter your details to sign in to your account.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email Address <span class="required-star">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-envelope input-icon"></i>
+            <input
+              id="email"
+              type="email"
+              pInputText
+              formControlName="email"
+              placeholder="name@company.com"
+              class="modern-input"
+            />
+          </div>
+          <div class="field-error" *ngIf="email?.touched && email?.invalid">
+            <span *ngIf="email?.errors?.['required']">Email is required.</span>
+            <span *ngIf="email?.errors?.['email']">Please enter a valid email.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <span class="required-star">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-lock input-icon"></i>
+            <input
+              id="password"
+              [type]="passwordVisible ? 'text' : 'password'"
+              pInputText
+              formControlName="password"
+              placeholder="••••••••"
+              class="modern-input"
+            />
+            <i 
+              class="pi password-toggle" 
+              [ngClass]="passwordVisible ? 'pi-eye-slash' : 'pi-eye'"
+              (click)="togglePasswordVisibility()">
+            </i>
+          </div>
+          <a routerLink="/auth/forgot-password" class="forgot-link-bottom">Forgot password?</a>
+          
+          <div class="field-error" *ngIf="password?.touched && password?.invalid">
+            <span *ngIf="password?.errors?.['required']">Password is required.</span>
+            <span *ngIf="password?.errors?.['minlength']">Must be at least 6 characters.</span>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <div class="remember-me">
+            <p-checkbox [binary]="true" inputId="remember" formControlName="rememberMe"></p-checkbox>
+            <label for="remember">Remember me</label>
+          </div>
+        </div>
+
+        <button pButton type="submit" [disabled]="form.invalid" class="submit-btn">
+          <span>Sign In</span>
+          <i class="pi pi-arrow-right"></i>
+        </button>
+
+        <div class="auth-switch">
+          <span>Don't have an account?</span>
+          <a routerLink="/auth/register">Create one for free</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

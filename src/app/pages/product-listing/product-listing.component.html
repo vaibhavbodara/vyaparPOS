@@ -1,0 +1,260 @@
+<div class="product-listing-container">
+  <!-- Modern Header -->
+  <div class="listing-header glass-card">
+    <p-iconfield class="search-box">
+      <p-inputicon class="pi pi-search"></p-inputicon>
+      <input type="text" pInputText [(ngModel)]="searchQuery" (input)="applyFilters()" 
+             placeholder="Search products, categories or scan barcode..." />
+      @if (searchQuery) {
+        <button class="p-button-text p-button-rounded clear-btn" (click)="searchQuery = ''; applyFilters()">
+          <i class="pi pi-times"></i>
+        </button>
+      }
+    </p-iconfield>
+    
+    <div class="header-actions">
+      <button pButton icon="pi pi-filter" [label]="'Filters (' + activeFilterCount + ')'" 
+              class="p-button-outlined p-button-secondary" (click)="showFilterPanel = !showFilterPanel"></button>
+    </div>
+  </div>
+
+  <section class="category-browser">
+    <div class="browser-header">
+      <div>
+        <h2>Browse by Category</h2>
+        <p>Pick a category card to focus the product list below.</p>
+      </div>
+    </div>
+
+    <div class="category-card-grid">
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'all'"
+        (click)="selectCategory('all')">
+        <div class="category-icon-shell all">
+          <i class="pi pi-th-large"></i>
+        </div>
+        <div class="category-copy">
+          <h3>All Products</h3>
+          <p>{{ allProducts.length }} products available</p>
+        </div>
+      </button>
+
+      @for (cat of categories; track cat) {
+        <button
+          type="button"
+          class="category-card"
+          [class.active]="selectedCategory === cat"
+          (click)="selectCategory(cat)">
+          <div class="category-icon-shell">
+            <i [class]="getCategoryIcon(cat)"></i>
+          </div>
+          <div class="category-copy">
+            <h3>{{ cat }}</h3>
+            <p>{{ getCategoryAvailabilityLabel(cat) }}</p>
+          </div>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Products Content -->
+  <div class="products-content">
+    @if (products.length === 0) {
+      <div class="empty-state-full glass-card p-8 text-center flex flex-column align-items-center justify-content-center m-4">
+        <div class="empty-icon-box bg-slate-50 text-slate-400 mb-4">
+          <i class="pi pi-search" style="font-size: 3rem;"></i>
+        </div>
+        <div style="font-size: 1.5rem; color: #475569; font-weight: 700;">No record found</div>
+        <p style="color: #94a3b8; margin-top: 0.5rem; max-width: 300px;">We couldn't find any products matching your current filters. Try adjusting your search or category.</p>
+        <button pButton label="Clear All Filters" class="p-button-text mt-3" (click)="clearFilters()"></button>
+      </div>
+    } @else {
+      @for (group of categorySections; track group.name) {
+        <section class="category-section">
+          <div class="section-title">
+            <div>
+              <h2>{{ group.name }}</h2>
+              <p>Medium product cards grouped for quick browsing and cart updates.</p>
+            </div>
+            <span class="count-badge">{{ group.products.length }} items</span>
+          </div>
+
+          <div class="product-grid medium-card-grid">
+            @for (product of group.products; track product.id) {
+              <div class="glass-card product-card" [class.low-stock]="product.stock <= product.minStockLevel">
+                <div class="stock-badge" [class.low-stock]="getAvailableStock(product) <= product.minStockLevel" [class.out-of-stock]="getAvailableStock(product) <= 0">
+                   {{ getAvailableStock(product) }} left
+                </div>
+                <div class="card-image">
+                  <img [src]="product.imageUrl" [alt]="product.name" />
+                  @if (product.discount) {
+                    <div class="discount-tag">{{ product.discount.value }}% OFF</div>
+                  }
+                </div>
+
+                <div class="card-body">
+                  <div class="card-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-desc">{{ product.description }}</p>
+                    <div class="product-meta">
+                      <span>{{ product.category }}</span>
+                      <span>Stock: {{ getAvailableStock(product) }}</span>
+                    </div>
+                  </div>
+                  
+                  <div class="card-footer">
+                    <div class="price-box">
+                      <span class="current-price">{{ (product.discount ? getDiscountedPrice(product) : product.price) | currency:'INR' }}</span>
+                      @if (product.discount) {
+                        <span class="original-price">{{ product.price | currency:'INR' }}</span>
+                      }
+                    </div>
+                    
+                    <div class="card-actions">
+                      @if (getCartQuantity(product.id) > 0) {
+                        <div class="quantity-stepper">
+                          <button class="stepper-btn" (click)="decrementQuantity(product.id, $event)"><i class="pi pi-minus"></i></button>
+                          <span class="stepper-value">{{ getCartQuantity(product.id) }}</span>
+                          <button class="stepper-btn" (click)="addToCart(product, $event)" [disabled]="getAvailableStock(product) <= 0"><i class="pi pi-plus"></i></button>
+                        </div>
+                      } @else {
+                        <button pButton icon="pi pi-plus" 
+                                label="Add" 
+                                class="p-button-sm p-button-rounded shadow-1 p-button-outlined"
+                                [disabled]="getAvailableStock(product) <= 0"
+                                (click)="addToCart(product, $event)"></button>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+</div>
+
+<!-- Filter Sidebar (Redesigned) -->
+<p-sidebar [(visible)]="showFilterPanel" position="right" styleClass="modern-sidebar" [baseZIndex]="10000">
+  <ng-template pTemplate="header">
+    <div class="sidebar-header-content">
+      <i class="pi pi-filter"></i>
+      <span>Refine Selection</span>
+    </div>
+  </ng-template>
+  
+  <div class="filter-body">
+    <!-- Filter sections as before but with better styling -->
+    <div class="filter-group">
+      <h4>Price Range</h4>
+      <div class="pill-grid">
+        <button class="filter-pill" [class.active]="priceRange === 'all'" (click)="priceRange = 'all'; applyFilters()">All</button>
+        <button class="filter-pill" [class.active]="priceRange === 'under50'" (click)="priceRange = 'under50'; applyFilters()">Under ₹50</button>
+        <button class="filter-pill" [class.active]="priceRange === '50to100'" (click)="priceRange = '50to100'; applyFilters()">₹50 - ₹100</button>
+        <button class="filter-pill" [class.active]="priceRange === '100to200'" (click)="priceRange = '100to200'; applyFilters()">₹100 - ₹200</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Sort Order</h4>
+      <p-select [options]="sortOptions" [(ngModel)]="sortBy" (onChange)="applyFilters()" 
+                  styleClass="w-full modern-dropdown" appendTo="body"></p-select>
+    </div>
+
+    <div class="filter-group">
+      <div class="flex-between">
+        <h4>Special Offers</h4>
+        <p-inputSwitch [(ngModel)]="showDiscountOnly" (onChange)="applyFilters()"></p-inputSwitch>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton label="Clear All" icon="pi pi-filter-slash" 
+            class="p-button-text p-button-danger w-full" (click)="clearFilters()"></button>
+  </ng-template>
+</p-sidebar>
+
+<!-- Floating Cart Button -->
+<div class="floating-cart-btn" (click)="toggleCart()" [class.has-items]="cartCount() > 0">
+  <div class="cart-icon-wrapper">
+    <i class="pi pi-shopping-cart"></i>
+    <p-badge *ngIf="cartCount() > 0" [value]="cartCount()" severity="danger"></p-badge>
+  </div>
+  <span class="cart-label" *ngIf="cartCount() > 0">{{ cartTotal() | currency:'INR' }}</span>
+</div>
+
+<!-- Cart Sidebar -->
+<p-sidebar [(visible)]="showCartSidebar" position="right" styleClass="cart-sidebar" [baseZIndex]="10001" [dismissible]="true">
+  <ng-template pTemplate="header">
+    <div class="cart-header">
+      <div class="header-main">
+        <i class="pi pi-shopping-bag mr-2"></i>
+        <span class="font-bold text-xl">Current Order</span>
+      </div>
+      <span class="item-count text-600 font-medium">{{ cartCount() }} {{ cartCount() === 1 ? 'Item' : 'Items' }}</span>
+    </div>
+  </ng-template>
+
+  <div class="cart-content h-full flex flex-column">
+    @if (cartItems().length === 0) {
+      <div class="empty-cart-state flex-1 flex flex-column align-items-center justify-content-center p-4">
+        <div class="empty-icon-box bg-slate-50 text-slate-300 mb-4">
+          <i class="pi pi-shopping-cart" style="font-size: 4rem;"></i>
+        </div>
+        <h3 class="text-slate-700 font-bold text-xl">Your cart is empty</h3>
+        <p class="text-slate-400 text-center mt-2 max-w-200px">Add products from your menu to begin your order.</p>
+        <button pButton label="Start Adding Items" class="p-button-text mt-4" (click)="showCartSidebar = false"></button>
+      </div>
+    } @else {
+      <div class="cart-items-list flex-1 overflow-y-auto pr-2">
+        @for (item of cartItems(); track item.product.id) {
+          <div class="cart-item-row p-3 mb-2 glass-card">
+            <div class="item-main flex align-items-center gap-3">
+              <img [src]="item.product.imageUrl" [alt]="item.product.name" class="item-thumb" />
+              <div class="item-info flex-1">
+                <div class="flex justify-content-between align-items-start">
+                  <span class="item-name font-bold text-slate-700">{{ item.product.name }}</span>
+                  <button pButton icon="pi pi-times" class="p-button-text p-button-danger p-button-sm p-0 h-auto" (click)="removeFromCart(item.product.id)"></button>
+                </div>
+                <div class="flex justify-content-between align-items-center mt-2">
+                  <div class="quantity-controls flex align-items-center gap-2">
+                    <button class="qty-btn" (click)="decrementQuantity(item.product.id)"><i class="pi pi-minus"></i></button>
+                    <span class="qty-value font-bold">{{ item.quantity }}</span>
+                    <button class="qty-btn" (click)="addToCart(item.product)" [disabled]="getAvailableStock(item.product) <= 0"><i class="pi pi-plus"></i></button>
+                  </div>
+                  <span class="item-subtotal font-bold text-primary">{{ item.subtotal | currency:'INR' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="cart-summary p-3 bg-slate-50 border-round-xl mt-auto">
+        <div class="flex justify-content-between align-items-center mb-2">
+          <span class="text-slate-500 font-medium">Subtotal</span>
+          <span class="text-slate-800 font-bold">{{ cartTotal() | currency:'INR' }}</span>
+        </div>
+        <div class="flex justify-content-between align-items-center mb-3">
+          <span class="text-slate-500 font-medium">Tax (GST)</span>
+          <span class="text-slate-800 font-bold">₹0.00</span>
+        </div>
+        <p-divider></p-divider>
+        <div class="flex justify-content-between align-items-center mt-3 mb-4">
+          <span class="text-xl font-bold text-slate-800">Total Order</span>
+          <span class="text-2xl font-black text-primary">{{ cartTotal() | currency:'INR' }}</span>
+        </div>
+
+        <div class="cart-actions grid p-0 m-0 gap-2">
+          <button pButton label="Clear Cart" icon="pi pi-trash" class="p-button-outlined p-button-secondary border-round-lg col" (click)="clearCart()"></button>
+          <button pButton label="Checkout" icon="pi pi-arrow-right" iconPos="right" class="p-button-primary shadow-2 border-round-lg col-8" (click)="goToCheckout()"></button>
+        </div>
+      </div>
+    }
+  </div>
+</p-sidebar>

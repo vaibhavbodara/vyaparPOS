@@ -1,0 +1,218 @@
+<div class="chatbot-container" [class.open]="isOpen()">
+    <!-- Floating Trigger -->
+    <button pButton icon="pi pi-comment" class="chat-trigger p-button-rounded p-button-primary shadow-6"
+        (click)="toggleChat()" [pTooltip]="isOpen() ? '' : 'Ask Vyapar AI'"></button>
+
+    <!-- Chat Window -->
+    <div class="chat-window shadow-8" *ngIf="isOpen()">
+        <div class="chat-header">
+            <div class="header-info">
+                <i class="pi pi-bolt mr-2"></i>
+                <span>Vyapar AI Assistant</span>
+            </div>
+            <button pButton icon="pi pi-times" class="p-button-text p-button-rounded text-white p-button-sm"
+                (click)="toggleChat()"></button>
+        </div>
+
+        <div class="chat-body">
+            <div *ngFor="let msg of messages()" class="msg-wrapper" [ngClass]="msg.role">
+                <div class="msg-bubble">
+                    <div class="msg-text">{{ msg.content }}</div>
+
+                    <!-- commerce metadata rendering -->
+                    <div *ngIf="msg.metadata" class="msg-actions mt-3">
+                        <!-- QR Code Card -->
+                        <div *ngIf="msg.metadata.upiId" class="qr-card shadow-1" [class.expired]="isQrExpired(msg.timestamp)">
+                            <div class="qr-title">Scan to Pay ₹{{ msg.metadata.amount }}</div>
+                            <div class="qr-container">
+                                <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + 'upi://pay?pa=' + msg.metadata.upiId + '&pn=' + msg.metadata.name + '&am=' + msg.metadata.amount"
+                                    alt="QR Code" class="qr-img" />
+                                <div class="qr-overlay" *ngIf="isQrExpired(msg.timestamp)">
+                                    <i class="pi pi-clock mb-2"></i>
+                                    <span>EXPIRED</span>
+                                </div>
+                            </div>
+                            <div class="qr-footer">{{ msg.metadata.note }}</div>
+                            <div class="mt-2 text-center" *ngIf="!isQrExpired(msg.timestamp)">
+                                <button pButton label="I have Paid" icon="pi pi-check" (click)="quickAction('I have completed the payment')" class="p-button-xs p-button-success"></button>
+                            </div>
+                            <div class="qr-status mt-2 text-center" *ngIf="isQrExpired(msg.timestamp)">
+                                <div class="text-xs text-red-500 font-bold mb-2">This payment code has expired.</div>
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton label="Regenerate" (click)="quickAction('Regenerate my payment code')" class="p-button-xs p-button-info"></button>
+                                    <button pButton label="Cancel" (click)="quickAction('Cancel payment')" class="p-button-xs p-button-text p-button-secondary"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Card -->
+                        <div *ngIf="msg.metadata.orderId" class="invoice-card shadow-1">
+                            <div class="inv-header">
+                                <i class="pi pi-check-circle"></i>
+                                <span>Order Confirmed</span>
+                            </div>
+                            <div class="inv-details">
+                                <div>Order: {{ msg.metadata.orderId }}</div>
+                                <div class="font-bold">Total: ₹{{ msg.metadata.total || msg.metadata.amount || '0' }}</div>
+                            </div>
+                            <div class="inv-actions mt-2">
+                                <button pButton label="PDF" icon="pi pi-file-pdf"
+                                    (click)="downloadInvoice(msg.metadata)"
+                                    class="p-button-xs p-button-outlined"></button>
+                                <button pButton label="Print" icon="pi pi-print"
+                                    (click)="printInvoice(msg.metadata)"
+                                    class="p-button-xs p-button-outlined"></button>
+                                <button pButton label="Details" icon="pi pi-search"
+                                    (click)="viewOrderDetails(msg.metadata.orderId)"
+                                    class="p-button-xs p-button-outlined"></button>
+                            </div>
+                        </div>
+
+                        <!-- Checkout Progress Card -->
+                        <div *ngIf="msg.metadata.checkoutStep" class="checkout-progress-card shadow-1">
+                            <div class="steps-container">
+                                <div class="step" [class.active]="msg.metadata.checkoutStep >= 1" [class.completed]="msg.metadata.checkoutStep > 1">
+                                    <div class="step-icon"><i class="pi" [ngClass]="msg.metadata.checkoutStep > 1 ? 'pi-check' : 'pi-shopping-cart'"></i></div>
+                                    <div class="step-label">Cart</div>
+                                </div>
+                                <div class="step-line" [class.active]="msg.metadata.checkoutStep > 1"></div>
+                                <div class="step" [class.active]="msg.metadata.checkoutStep >= 2" [class.completed]="msg.metadata.checkoutStep > 2">
+                                    <div class="step-icon"><i class="pi" [ngClass]="msg.metadata.checkoutStep > 2 ? 'pi-check' : 'pi-map-marker'"></i></div>
+                                    <div class="step-label">Address</div>
+                                </div>
+                                <div class="step-line" [class.active]="msg.metadata.checkoutStep > 2"></div>
+                                <div class="step" [class.active]="msg.metadata.checkoutStep >= 3" [class.completed]="msg.metadata.checkoutStep > 3">
+                                    <div class="step-icon"><i class="pi" [ngClass]="msg.metadata.checkoutStep > 3 ? 'pi-check' : 'pi-credit-card'"></i></div>
+                                    <div class="step-label">Payment</div>
+                                </div>
+                                <div class="step-line" [class.active]="msg.metadata.checkoutStep > 3"></div>
+                                <div class="step" [class.active]="msg.metadata.checkoutStep >= 4" [class.completed]="msg.metadata.checkoutStep > 4">
+                                    <div class="step-icon"><i class="pi" [ngClass]="msg.metadata.checkoutStep >= 4 ? 'pi-flag' : 'pi-flag'"></i></div>
+                                    <div class="step-label">Confirm</div>
+                                </div>
+                            </div>
+                            <div class="step-help mt-3 p-2 border-round surface-100 text-sm">
+                                {{ msg.metadata.stepPrompt }}
+                            </div>
+                            <div class="mt-2 flex justify-content-end" *ngIf="msg.metadata.onNext">
+                                <button pButton [label]="msg.metadata.nextLabel || 'Next Step'" (click)="quickAction(msg.metadata.onNext)" class="p-button-xs"></button>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Card (CONFIRMATION) -->
+                        <div *ngIf="msg.metadata.onConfirm" class="confirm-card shadow-1">
+                            <div class="confirm-msg">{{ msg.metadata.message }}</div>
+                            <div class="confirm-actions">
+                                <button pButton [label]="msg.metadata.onConfirm" (click)="quickAction(msg.metadata.onConfirm)" class="p-button-xs p-button-info"></button>
+                                <button pButton [label]="msg.metadata.onCancel || 'No'" (click)="quickAction(msg.metadata.onCancel || 'No')" class="p-button-xs p-button-text p-button-secondary"></button>
+                            </div>
+                        </div>
+
+                        <!-- Product List (SHOW_PRODUCTS) -->
+                        <div *ngIf="msg.metadata.title && msg.metadata.products" class="product-list-card shadow-1">
+                            <div class="list-title">{{ msg.metadata.title }}</div>
+                            <div class="product-items">
+                                <div *ngFor="let p of msg.metadata.products" class="product-item">
+                                    <div class="p-info">
+                                        <div class="p-name">{{ p.name }}</div>
+                                        <div class="p-meta">₹{{ p.price }} • Stock: {{ p.stock }}</div>
+                                    </div>
+                                    <button pButton icon="pi pi-plus" class="p-button-text p-button-rounded p-button-sm"
+                                        (click)="quickAction('Add 1 ' + p.name + ' to cart')"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Category List (SHOW_CATEGORIES) -->
+                        <div *ngIf="msg.metadata.categories" class="category-grid">
+                            <div *ngFor="let cat of msg.metadata.categories" class="category-pill"
+                                (click)="quickAction('Show me products in ' + cat.name)">
+                                <i class="pi pi-tag mr-1"></i>
+                                <span>{{ cat.name }}</span>
+                                <small *ngIf="cat.productCount" class="ml-1">({{ cat.productCount }})</small>
+                            </div>
+                        </div>
+
+                        <!-- Payment Methods List (SHOW_PAYMENT_METHODS) -->
+                        <div *ngIf="msg.metadata.methods" class="payment-methods-card shadow-1">
+                            <div class="list-title">Select Payment Method</div>
+                            <div class="methods-grid">
+                                <div *ngFor="let m of msg.metadata.methods" class="method-btn shadow-1" (click)="quickAction('Pay via ' + m)">
+                                    <i class="pi" [ngClass]="{
+                                        'pi-credit-card': m === 'Card',
+                                        'pi-wallet': m === 'Cash',
+                                        'pi-bolt': m === 'UPI'
+                                    }"></i>
+                                    <span>{{ m }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Added Hint (Simple Pills) -->
+                        <div *ngIf="!msg.metadata.title && msg.metadata.products" class="product-pills-container mt-2">
+                            <div class="product-pills">
+                                <span *ngFor="let p of msg.metadata.products" class="p-pill">
+                                    +{{ p.quantity }} {{ p.name }}
+                                </span>
+                            </div>
+                            <button pButton label="Checkout Now" icon="pi pi-shopping-cart" (click)="quickAction('Go to my cart')" class="p-button-xs p-button-text p-button-info mt-1"></button>
+                        </div>
+
+                        <!-- Support Ticket Card -->
+                        <div *ngIf="msg.metadata?.type === 'TICKET_CREATED'" class="ticket-card shadow-1">
+                            <div class="ticket-header">
+                                <i class="pi pi-ticket"></i>
+                                <span>Ticket Generated</span>
+                            </div>
+                            <div class="ticket-info">
+                                <div class="ticket-id">#{{ msg.metadata.id }}</div>
+                                <div class="ticket-subject">{{ msg.metadata.subject }}</div>
+                                <div class="ticket-status">
+                                    <span class="status-dot"></span>
+                                    {{ msg.metadata.status }}
+                                </div>
+                            </div>
+                            <div class="ticket-actions mt-2">
+                                <button pButton label="Email" icon="pi pi-envelope"
+                                    (click)="sendTicketNotification(msg.metadata.id, 'email')"
+                                    class="p-button-xs p-button-outlined"></button>
+                                <button pButton label="SMS" icon="pi pi-phone"
+                                    (click)="sendTicketNotification(msg.metadata.id, 'sms')"
+                                    class="p-button-xs p-button-outlined"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <small class="msg-time">{{ formatMessageDate(msg.timestamp) }}, {{ msg.timestamp | date:'shortTime' }}</small>
+                </div>
+            </div>
+            <div *ngIf="isTyping()" class="typing-container">
+                <div class="typing-bubble">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div class="quick-actions mb-2" *ngIf="messages().length < 4 && !isConsumer()">
+                <button (click)="quickAction('Show today\'s sales')" class="quick-btn mobile-hide">🔥 Revenue</button>
+                <button (click)="quickAction('Go to reports')" class="quick-btn mobile-hide">📊 Reports</button>
+                <button (click)="quickAction('Low stock?')" class="quick-btn mobile-hide">📦 Stock</button>
+            </div>
+
+            <div class="quick-actions mb-2" *ngIf="messages().length < 4 && isConsumer()">
+                <button (click)="quickAction('Where is my order?')" class="quick-btn">🚚 Order Status</button>
+                <button (click)="quickAction('I need help')" class="quick-btn">❓ Help & Support</button>
+            </div>
+            <div class="input-group">
+                <input type="text" pInputText [(ngModel)]="userInput" placeholder="Ask me anything..."
+                    (keyup.enter)="sendMessage()" />
+                <button pButton icon="pi pi-send" (click)="sendMessage()" [disabled]="!userInput()"></button>
+            </div>
+        </div>
+    </div>
+</div>

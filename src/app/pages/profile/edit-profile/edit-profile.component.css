@@ -1,0 +1,268 @@
+.edit-profile-page {
+    padding: 24px;
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+@media (max-width: 576px) {
+    .edit-profile-page {
+        padding: 12px;
+    }
+}
+
+.edit-header {
+    margin-bottom: 20px;
+}
+
+.edit-header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 8px 0 0;
+}
+
+.edit-card {
+    background: var(--surface-card, #fff);
+    border: 1px solid var(--surface-border, #e0e0e0);
+    border-radius: 16px;
+    padding: 28px;
+}
+
+@media (max-width: 576px) {
+    .edit-card {
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+}
+
+/* Avatar */
+.avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 8px; /* Passport-like slight curve */
+    background: var(--surface-100, #f1f5f9);
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar span {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color, #6366f1);
+    letter-spacing: 1px;
+}
+
+.avatar-hint {
+    font-size: 0.8rem;
+    color: #999;
+    margin: 0;
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.form-grid > * {
+    min-width: 0; /* Critical for shrinking children in a grid */
+}
+
+.form-section h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #555;
+}
+
+.form-field {
+    margin-bottom: 16px;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.required {
+    color: #ee5a24;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-row > * {
+    min-width: 0;
+}
+
+.state-select {
+    padding: 10px 12px;
+    border: 1px solid var(--surface-border, #d0d0d0);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    background: var(--surface-ground, #fafafa);
+    cursor: pointer;
+    appearance: auto;
+}
+
+.state-select:focus {
+    border-color: #667eea;
+}
+
+.section-hint {
+    font-size: 0.85rem;
+    color: #666;
+    margin: -8px 0 16px;
+    line-height: 1.4;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 4px;
+    color: #888;
+}
+
+.field-hint a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+.full-width-section {
+    grid-column: span 2;
+    margin-top: 12px;
+    padding-top: 20px;
+    border-top: 1px dashed #e0e0e0;
+}
+
+/* Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 20px;
+    border-top: 1px solid var(--surface-100, #f0f0f0);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .edit-profile-page {
+        max-width: 100%;
+        padding: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .full-width-section {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 576px) {
+    .edit-profile-page {
+        padding: 10px;
+    }
+
+    .edit-card {
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .edit-header h1 {
+        font-size: 1.4rem;
+        text-align: center;
+    }
+
+    .edit-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .form-section h3 {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+    }
+
+    .form-field {
+        margin-bottom: 20px;
+    }
+}
+
+/* Dark Mode Overrides */
+:host-context(.my-app-dark) .edit-card {
+    background: var(--surface-card, #1e293b);
+    border-color: var(--surface-border, #334155);
+}
+
+:host-context(.my-app-dark) .edit-header h1 {
+    color: #f8fafc;
+}
+
+:host-context(.my-app-dark) .form-section h3 {
+    color: #cbd5e1;
+}
+
+:host-context(.my-app-dark) .form-field label {
+    color: #94a3b8;
+}
+
+:host-context(.my-app-dark) .state-select {
+    background: var(--surface-ground, #0f172a);
+    border-color: var(--surface-border, #334155);
+    color: #f8fafc;
+}
+
+:host-context(.my-app-dark) .state-select:focus {
+    border-color: #667eea;
+}
+
+:host-context(.my-app-dark) .form-actions {
+    border-top-color: var(--surface-100, #334155);
+}

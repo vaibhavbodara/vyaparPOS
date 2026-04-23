@@ -1,0 +1,238 @@
+<div class="layout-root">
+  <p-sidebar [(visible)]="sidebarVisible" [showCloseIcon]="false" styleClass="layout-sidebar">
+    <div class="sidebar-profile-section">
+      <div class="user-avatar-wrapper">
+        <div class="user-avatar" [class.initials-avatar]="!currentUser?.avatarUrl">
+          @if (currentUser?.avatarUrl) {
+            <img [src]="currentUser?.avatarUrl" [alt]="currentUser?.name" class="avatar-img" />
+          } @else {
+            {{ (currentUser?.name || 'G').charAt(0).toUpperCase() }}
+          }
+        </div>
+        <span class="status-indicator"></span>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ currentUser?.name || 'Guest User' }}</span>
+        <span class="user-role">{{ currentUser?.role || 'Owner' }} | {{ currentPlan?.name || 'Starter' }}</span>
+      </div>
+    </div>
+    <div class="sidebar-header">
+      <div class="sidebar-title">VyaparPOS</div>
+    </div>
+    <nav class="sidebar-nav">
+      <!-- Overview Section -->
+      @if (hasVisibleSection('overview')) {
+        <div class="nav-section-title">{{ translationService.translate('OVERVIEW') || 'Overview' }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'overview') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Management Section -->
+      @if (hasVisibleSection('management')) {
+        <div class="nav-section-title">{{ translationService.translate('MANAGEMENT') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'management') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Inventory Section -->
+      @if (hasVisibleSection('inventory')) {
+        <div class="nav-section-title">{{ translationService.translate('INVENTORY_MANAGEMENT') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'inventory') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Categories Section (Special) -->
+      @if (categories.length > 0) {
+        <div class="nav-section-title">{{ translationService.translate('CATEGORIES') }}</div>
+        @for (category of categories; track category) {
+          <a (click)="navigate('/category/' + category.toLowerCase())" routerLinkActive="active" class="nav-item">
+            <i [class]="getCategoryIcon(category)"></i> {{ category }}
+          </a>
+        }
+      }
+
+      <!-- Shopping Section -->
+      @if (hasVisibleSection('shopping')) {
+        <div class="nav-section-title">{{ translationService.translate('SHOPPING') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'shopping') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <div class="nav-icon-wrapper">
+                <i [class]="route.icon"></i>
+                @if (route.badge && cartService.cartCount() > 0) {
+                  <span class="sidebar-badge">{{ cartService.cartCount() }}</span>
+                }
+              </div>
+              {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Help Section -->
+      @if (hasVisibleSection('help')) {
+        <div class="nav-section-title">{{ translationService.translate('HELP') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'help') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Account Section -->
+      @if (hasVisibleSection('account')) {
+        <div class="nav-section-title">{{ translationService.translate('ACCOUNT') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'account') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <!-- Settings Section -->
+      @if (hasVisibleSection('settings')) {
+        <div class="nav-section-title">{{ translationService.translate('SETTINGS') }}</div>
+        @for (route of visibleRoutes; track route.path) {
+          @if (route.section === 'settings') {
+            <a (click)="navigate(route.path)" routerLinkActive="active" class="nav-item">
+              <i [class]="route.icon"></i> {{ getRouteLabel(route) }}
+            </a>
+          }
+        }
+      }
+
+      <div class="nav-section-title mobile-only-item">Security</div>
+      <a (click)="logout()" class="nav-item mobile-only-item text-danger">
+        <i class="pi pi-power-off"></i> Logout
+      </a>
+    </nav>
+  </p-sidebar>
+
+  <div class="layout-main">
+    <p-toolbar class="layout-toolbar">
+      <ng-template #start>
+        <div class="toolbar-left">
+          <button pButton type="button" icon="pi pi-bars" class="p-button-text p-button-plain menu-button"
+            (click)="toggleSidebar()"></button>
+          <span class="toolbar-title">{{ pageTitle }}</span>
+        </div>
+      </ng-template>
+
+      <ng-template #end>
+        <div class="toolbar-right">
+          <p-select [options]="languages" [(ngModel)]="selectedLang" (onChange)="onLanguageChange($event)"
+            class="language-dropdown" [style]="{'min-width': '100px'}" appendTo="body"></p-select>
+
+          <div class="toolbar-separator"></div>
+
+          <div class="badge-wrapper" (click)="op.toggle($event)">
+            <button pButton type="button" icon="pi pi-bell" class="p-button-rounded p-button-text"></button>
+            @if (unreadCount > 0) {
+              <span class="badge-count">{{ unreadCount }}</span>
+            }
+          </div>
+
+          <p-popover #op styleClass="notification-popover">
+            <div class="notification-panel">
+              <div class="panel-header">
+                <h4 class="m-0">{{ translationService.translate('NOTIFICATIONS') }}</h4>
+                @if (unreadCount > 0) {
+                  <button pButton type="button" [label]="translationService.translate('MARK_ALL_READ')" 
+                    class="p-button-text p-button-sm p-0" (click)="markAllAsRead()"></button>
+                }
+              </div>
+              
+              <div class="notification-list">
+                @if (notifications.length === 0) {
+                  <div class="empty-state">
+                    <i class="pi pi-bell-slash"></i>
+                    <p>{{ translationService.translate('NO_NOTIFICATIONS') }}</p>
+                  </div>
+                }
+                
+                @for (notification of notifications.slice(0, 5); track notification.id) {
+                  <div class="notification-item" [class.unread]="!notification.isRead" (click)="onNotificationClick(notification, op)">
+                    <div class="item-icon" [class]="notification.type">
+                      <i [class]="notification.type === 'warn' ? 'pi pi-exclamation-triangle' : 
+                                 notification.type === 'success' ? 'pi pi-check-circle' : 
+                                 notification.type === 'error' ? 'pi pi-times-circle' : 'pi pi-info-circle'"></i>
+                    </div>
+                    <div class="item-content">
+                      <div class="item-title">{{ notification.title }}</div>
+                      <div class="item-message">{{ notification.message }}</div>
+                      <div class="item-time">{{ notification.timestamp | date:'shortTime' }}</div>
+                    </div>
+                    @if (!notification.isRead) {
+                      <div class="unread-indicator"></div>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="panel-footer">
+                <button pButton type="button" [label]="translationService.translate('SEE_ALL')" 
+                  class="p-button-text w-full" (click)="navigate('/notifications'); op.hide()"></button>
+              </div>
+            </div>
+          </p-popover>
+
+          <div class="badge-wrapper" (click)="navigate('/cart')">
+            <button pButton type="button" icon="pi pi-shopping-cart" class="p-button-rounded p-button-text"></button>
+            @if (cartService.cartCount() > 0) {
+            <span class="badge-count">{{ cartService.cartCount() }}</span>
+            }
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <div class="user-avatar-toolbar" (click)="menu.toggle($event)" [class.initials-avatar]="!currentUser?.avatarUrl">
+            @if (currentUser?.avatarUrl) {
+              <img [src]="currentUser?.avatarUrl" [alt]="currentUser?.name" class="avatar-toolbar-img" />
+            } @else {
+              <i class="pi pi-user"></i>
+            }
+          </div>
+          <p-menu #menu [model]="profileMenuItems" [popup]="true" styleClass="user-profile-menu"></p-menu>
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <main class="layout-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <footer class="layout-footer">
+      <div class="footer-content">
+        <span>&copy; 2026 VyaparPOS. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Global AI Assistant -->
+  <app-chatbot></app-chatbot>
+
+  <!-- Global Toast -->
+  <p-toast></p-toast>
+
+  <!-- Global Confirm Dialog -->
+  <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+</div>

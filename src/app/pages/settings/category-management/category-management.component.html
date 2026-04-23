@@ -1,0 +1,136 @@
+<div class="p-4">
+    <p-toast></p-toast>
+
+    <div class="mb-4">
+        <h1 class="text-3xl font-bold text-900 m-0">Category Management</h1>
+        <p class="text-500 m-0">Manage your product categories and organization.</p>
+    </div>
+
+    <p-card styleClass="shadow-2 border-round-xl overflow-hidden">
+        <p-table #dt [value]="categories" [rows]="10" [paginator]="true" [globalFilterFields]="['name','description']"
+            responsiveLayout="stack" breakpoint="960px" [rowHover]="true" dataKey="id"
+            styleClass="p-datatable-striped modern-table"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            [showCurrentPageReport]="true">
+
+            <ng-template pTemplate="caption">
+                <div class="search-action-group p-2">
+                    <p-iconfield class="search-field">
+                        <p-inputicon class="pi pi-search"></p-inputicon>
+                        <input pInputText type="text"
+                            (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                            placeholder="Search categories..." class="w-full" />
+                    </p-iconfield>
+                    <button pButton label="Add New Category" icon="pi pi-plus" class="p-button-primary shadow-2 border-round-lg flex-shrink-0"
+                        (click)="openNew()"></button>
+                </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width: 4rem">#</th>
+                    <th pSortableColumn="name" style="width: 35%">Category <p-sortIcon field="name"></p-sortIcon></th>
+                    <th pSortableColumn="description" style="width: 45%">Description <p-sortIcon field="description"></p-sortIcon></th>
+                    <th class="text-center" style="width: 15%">Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-cat let-i="rowIndex">
+                <tr>
+                    <td>
+                        <span class="p-column-title font-bold">#</span>
+                        <span class="text-500">{{i + 1}}</span>
+                    </td>
+                    <td>
+                        <span class="p-column-title font-bold">Category</span>
+                        <div class="category-cell">
+                            <div class="cat-icon-box" [style.background-color]="cat.color || '#eef2ff'">
+                                <i class="pi pi-tag text-primary"></i>
+                            </div>
+                            <span class="category-name-text">{{cat.name}}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="p-column-title font-bold">Description</span>
+                        <span class="text-600">{{cat.description || 'No description provided'}}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="p-column-title font-bold">Actions</span>
+                        <div class="flex gap-2 justify-content-center">
+                            <button pButton icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-info"
+                                (click)="editCategory(cat)"></button>
+                            <button pButton icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger"
+                                (click)="deleteCategory(cat)"></button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="4" class="text-center" style="padding: 4rem;">
+                        <div class="empty-state flex flex-column align-items-center justify-content-center">
+                            <div class="empty-icon-box bg-slate-50 text-slate-400 mb-4">
+                                <i class="pi pi-tags" style="font-size: 3rem;"></i>
+                            </div>
+                            <div style="font-size: 1.5rem; color: #475569; font-weight: 700;">No record found</div>
+                            <p style="color: #94a3b8; margin-top: 0.5rem; max-width: 300px;">Organize your bakery by adding product categories to group your catalog.</p>
+                            <button pButton label="Add First Category" icon="pi pi-plus" class="p-button-text mt-3" (click)="openNew()"></button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>
+
+<p-dialog [(visible)]="categoryDialog" [style]="{ width: '500px' }" [modal]="true" styleClass="p-fluid modern-dialog"
+    [draggable]="false" [resizable]="false">
+
+    <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-3 w-full custom-header-container">
+            <div class="header-icon-box">
+                <i class="pi pi-tags text-success"></i>
+            </div>
+            <div class="header-text-stack">
+                <span class="dialog-title">{{ category.id || category._id ? 'Edit Category' : 'New Category' }}</span>
+                <span class="dialog-subtitle">Configure category details below</span>
+            </div>
+        </div>
+        <div class="divider-hr"></div>
+    </ng-template>
+
+    <ng-template pTemplate="content">
+        <div class="premium-form">
+            <h6 class="section-title">BASIC INFO</h6>
+
+            <div class="field mb-4 full-width-field">
+                <label for="name" class="premium-label">Category Name <span class="required-mark">*</span></label>
+                <input type="text" pInputText id="name" [(ngModel)]="category.name" placeholder="e.g. Breads, Cakes"
+                    [class.p-invalid]="submitted && !category.name" />
+                <small class="p-error block mt-1" *ngIf="submitted && !category.name">This field is required.</small>
+            </div>
+
+            <div class="field mb-4 full-width-field">
+                <label for="description" class="premium-label">Description <span
+                        class="optional-mark">(optional)</span></label>
+                <textarea id="description" pInputTextarea [(ngModel)]="category.description" rows="4"
+                    placeholder="Briefly describe this category..." class="premium-textarea"></textarea>
+            </div>
+
+            <!-- <div class="field mb-4 full-width-field">
+                <label for="imageUrl" class="premium-label">Image URL <span class="optional-mark">(optional)</span></label>
+                <p-iconfield>
+                    <p-inputicon class="pi pi-image"></p-inputicon>
+                    <input type="text" pInputText id="imageUrl" [(ngModel)]="category.imageUrl" placeholder="HTTPS image link..." />
+                </p-iconfield>
+            </div> -->
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2 p-3">
+            <button pButton pRipple label="Cancel" class="p-button-outlined p-button-secondary premium-footer-btn"
+                (click)="hideDialog()"></button>
+            <button pButton pRipple label="Save" class="premium-footer-btn-save" (click)="saveCategory()"></button>
+        </div>
+    </ng-template>
+</p-dialog>

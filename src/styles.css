@@ -1,0 +1,441 @@
+@import 'primeicons/primeicons.css';
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #1f2937;
+    background-color: #f3f4f6;
+    background-image:
+        linear-gradient(rgba(243, 244, 246, 0.7), rgba(243, 244, 246, 0.7)),
+        url('/assets/images/bg-pos.png');
+    background-size: 300px;
+    /* Pattern size */
+    background-repeat: repeat;
+    background-attachment: fixed;
+}
+
+app-root {
+    display: block;
+    min-height: 100%;
+}
+
+/* Global CSS variables not covered by PrimeNG theme */
+:root {
+    --primary-color: #6366f1;
+    --danger-color: #ef4444;
+    --success-color: #22c55e;
+    --warning-color: #f59e0b;
+}
+
+/* Glass card - used across product cards, dashboard cards, etc. */
+.glass-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transform: translateY(-4px);
+    border-color: var(--primary-color);
+}
+
+/* Sidebar and Toolbar colors */
+.p-sidebar .sidebar-title,
+.p-sidebar .sidebar-nav a,
+.p-sidebar .nav-item i,
+.p-sidebar .nav-section-title {
+    color: #1f2937 !important;
+}
+
+.p-sidebar .sidebar-nav a:hover,
+.p-sidebar .sidebar-nav a.active {
+    background-color: #f3f4f6 !important;
+}
+
+.layout-toolbar .toolbar-title,
+.layout-toolbar .p-button-icon {
+    color: #1f2937 !important;
+}
+
+/* Global Search & Action Layout */
+.search-action-group {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+}
+
+/* Icon Field refinement */
+.p-iconfield {
+    flex: 1;
+    /* Allow to grow but also shrink if needed */
+    min-width: 200px;
+    max-width: 320px;
+}
+
+.p-iconfield .p-inputtext {
+    width: 100%;
+}
+
+/* Global Button Refinement */
+.p-button {
+    white-space: nowrap !important;
+    /* Prevent text wrapping inside buttons */
+    border-radius: 8px !important;
+    padding: 0.6rem 1.25rem !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.p-button.p-button-success {
+    background: #22c55e !important;
+    border-color: #22c55e !important;
+}
+
+.p-button.p-button-success:hover {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3) !important;
+}
+
+.shadow-1 {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+@media (max-width: 640px) {
+    .search-action-group {
+        flex-wrap: wrap;
+        /* Allow wrapping on small mobile */
+    }
+
+    .p-iconfield {
+        max-width: 100%;
+    }
+}
+
+/* Premium Table Action Buttons */
+.btn-action-edit {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: #22c55e !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-action-edit:hover {
+    background: #f0fdf4 !important;
+    transform: scale(1.1);
+}
+
+.btn-action-delete {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: #ef4444 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-action-delete:hover {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    transform: scale(1.1);
+}
+
+/* Premium Global ConfirmDialog Refinement */
+.p-confirm-dialog.p-dialog {
+    border-radius: 24px !important;
+    border: none !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+    width: 450px !important;
+}
+
+.p-confirm-dialog .p-dialog-header {
+    background: white !important;
+    border: none !important;
+    padding: 2.5rem 2rem 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+.p-confirm-dialog .p-dialog-title {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #111827 !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.p-confirm-dialog .p-dialog-header-icons {
+    display: none !important;
+    /* Hide close icon for cleaner look */
+}
+
+.p-confirm-dialog .p-dialog-content {
+    background: white !important;
+    padding: 1.5rem 2rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+}
+
+.p-confirm-dialog .p-confirm-dialog-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 72px !important;
+    height: 72px !important;
+    background: #fff1f2 !important;
+    /* Ultra light red */
+    color: #e11d48 !important;
+    /* Rosy red */
+    border-radius: 50% !important;
+    font-size: 2rem !important;
+    margin: -1rem 0 1.5rem 0 !important;
+    order: -1;
+    /* Move to top of content */
+}
+
+.p-confirm-dialog .p-confirm-dialog-message {
+    font-size: 1.1rem !important;
+    color: #6b7280 !important;
+    line-height: 1.5 !important;
+    margin-left: 0 !important;
+    /* Remove default margin */
+}
+
+.p-confirm-dialog .p-confirm-dialog-message b {
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+.p-confirm-dialog .p-dialog-footer {
+    background: white !important;
+    border: none !important;
+    padding: 1.5rem 2rem 2.5rem !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 1rem !important;
+}
+
+.p-confirm-dialog .p-dialog-footer .p-button {
+    flex: 1 !important;
+    margin: 0 !important;
+    border-radius: 16px !important;
+    padding: 0.85rem 1.5rem !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+}
+
+.p-confirm-dialog .p-button-text {
+    background: white !important;
+    color: #4b5563 !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+.p-confirm-dialog .p-button-text:hover {
+    background: #f9fafb !important;
+    border-color: #d1d5db !important;
+}
+
+.p-confirm-dialog .p-button-danger {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25) !important;
+}
+
+.p-confirm-dialog .p-button-danger:hover {
+    background: #be123c !important;
+    transform: translateY(-1px);
+}
+
+/* Global Toast Responsiveness */
+.p-toast {
+    max-width: 100vw !important;
+}
+
+@media screen and (max-width: 480px) {
+    .p-toast {
+        width: calc(100vw - 2rem) !important;
+        left: 1rem !important;
+        right: 1rem !important;
+    }
+
+    .p-toast-message {
+        margin-bottom: 0.5rem !important;
+    }
+
+    .p-toast-message-content {
+        padding: 0.75rem !important;
+    }
+
+    .p-toast-summary {
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        word-break: break-word !important;
+    }
+
+    .p-toast-detail {
+        font-size: 0.85rem !important;
+        line-height: 1.4 !important;
+        word-break: break-word !important;
+        margin-top: 0.25rem !important;
+    }
+
+    .p-toast-icon-close {
+        width: 1.5rem !important;
+        height: 1.5rem !important;
+    }
+
+    /* Prevent toast from being cut off if positioned top-right */
+    .p-toast-top-right,
+    .p-toast-top-left,
+    .p-toast-top-center {
+        top: 1rem !important;
+        left: 1rem !important;
+        right: 1rem !important;
+    }
+}
+
+/* Project-wide Button Spacing in Dialogs & Actions */
+.p-dialog .p-dialog-footer,
+.p-dialog .p-dialog-footer>div,
+/* Catch nested flex containers from templates */
+.form-actions,
+.quick-actions,
+.header-actions,
+.card-actions {
+    display: flex !important;
+    gap: 1rem !important;
+    align-items: center;
+}
+
+.p-dialog .p-dialog-footer {
+    justify-content: flex-end !important;
+    padding: 1.5rem !important;
+}
+
+.p-dialog .p-dialog-footer button,
+.form-actions button,
+.quick-actions button {
+    margin: 0 !important;
+    /* Remove legacy margins to favor gap */
+}
+
+@media screen and (max-width: 576px) {
+
+    .p-dialog .p-dialog-footer,
+    .form-actions,
+    .quick-actions {
+        flex-direction: column-reverse !important;
+        gap: 0.75rem !important;
+    }
+
+    .p-dialog .p-dialog-footer button,
+    .form-actions button,
+    .quick-actions button {
+        width: 100% !important;
+    }
+}
+
+/* Project-wide Premium Form Styles */
+.premium-label {
+    display: block !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    margin-bottom: 0.5rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.025em !important;
+}
+
+.required-mark {
+    color: #ef4444 !important;
+    margin-left: 2px !important;
+}
+
+.optional-mark {
+    font-weight: 400 !important;
+    color: #94a3b8 !important;
+    text-transform: none !important;
+    font-size: 0.8rem !important;
+    margin-left: 4px !important;
+}
+
+.premium-textarea {
+    width: 100% !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    transition: all 0.2s !important;
+    background: #fcfdfe !important;
+    display: block !important;
+}
+
+.premium-textarea:focus {
+    border-color: #6366f1 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+}
+
+.premium-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.25rem !important;
+}
+
+@media screen and (max-width: 576px) {
+    .premium-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+    }
+}
+
+/* Field Spacing Refinement */
+.field {
+    margin-top: 4px !important;
+}
+
+/* Standard Premium Footer Buttons */
+::ng-deep .premium-footer-btn-save {
+    background: #22c55e !important;
+    border-color: #22c55e !important;
+    color: white !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 1.5rem !important;
+}
+
+::ng-deep .premium-footer-btn-save:hover:not(:disabled) {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3) !important;
+}
+
+::ng-deep .premium-footer-btn {
+    font-weight: 700 !important;
+    padding: 0.75rem 1.5rem !important;
+}

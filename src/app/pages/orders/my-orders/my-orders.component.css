@@ -1,0 +1,176 @@
+.orders-page {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.orders-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+    .orders-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.orders-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.orders-header .search-action-group {
+    display: flex;
+}
+
+.card-modern {
+    background: var(--surface-card, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    border: 1px solid var(--surface-border, #e0e0e0);
+}
+
+/* Table Styling */
+:host ::ng-deep .modern-table.p-datatable .p-datatable-thead>tr>th {
+    background: var(--surface-50, #f8fafc);
+    color: var(--text-color-secondary, #64748b);
+    font-weight: 700;
+    padding: 1rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 2px solid var(--surface-100, #f1f5f9);
+}
+
+:host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr {
+    background: transparent;
+    transition: background 0.2s;
+}
+
+:host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr:hover {
+    background: var(--surface-50, #f8fafc) !important;
+}
+
+:host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr>td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid var(--surface-100, #f1f5f9);
+}
+
+.order-link {
+    color: var(--primary-color, #4f46e5);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 0.95rem;
+}
+
+.order-link:hover {
+    text-decoration: underline;
+}
+
+.items-summary {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--surface-100, #f1f5f9);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--text-color, #334155);
+    cursor: help;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+/* Status Tags */
+:host ::ng-deep .status-tag .p-tag {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* Empty State */
+.empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+/* Dark Mode Overrides */
+:host-context(.my-app-dark) .card-modern {
+    background: var(--surface-card, #1e293b);
+    border-color: var(--surface-border, #334155);
+}
+
+:host-context(.my-app-dark) :host ::ng-deep .modern-table.p-datatable .p-datatable-thead>tr>th {
+    background: #0f172a;
+    border-bottom-color: #334155;
+    color: #94a3b8;
+}
+
+:host-context(.my-app-dark) :host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr>td {
+    border-bottom-color: #334155;
+    color: #f8fafc;
+}
+
+:host-context(.my-app-dark) :host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr:hover {
+    background: #1e293b !important;
+}
+
+:host-context(.my-app-dark) .items-summary {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.p-column-title {
+    display: none;
+}
+
+/* Mobile Adjustments for Stack Layout */
+@media screen and (max-width: 960px) {
+    .p-column-title {
+        display: block;
+        min-width: 100px;
+        color: var(--text-color-secondary, #64748b);
+    }
+
+    :host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr>td {
+        display: flex;
+        width: 100% !important;
+        align-items: center;
+        justify-content: space-between;
+        border: none !important;
+        padding: 0.75rem 1rem !important;
+    }
+
+    :host ::ng-deep .modern-table.p-datatable .p-datatable-tbody>tr {
+        display: block;
+        border-bottom: 2px solid var(--surface-100, #f1f5f9);
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .text-right,
+    .text-center {
+        text-align: left !important;
+    }
+}

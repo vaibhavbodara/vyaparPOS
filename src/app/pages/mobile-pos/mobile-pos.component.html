@@ -1,0 +1,198 @@
+<p-toast></p-toast>
+
+<div class="pos-layout-wrapper animate-fade-in">
+  <div class="pos-left-pane">
+    <div class="mobile-pos-container">
+      
+      <!-- Desktop Header (1024px+) -->
+      <div class="desktop-pos-header hidden-mobile">
+         <h1>Point of Sale</h1>
+         <div class="search-box desktop-search">
+            <i class="pi pi-search"></i>
+            <input type="text" [(ngModel)]="searchQuery" placeholder="Search products..." />
+         </div>
+      </div>
+
+      <!-- Scanner Section -->
+      <div class="scanner-section">
+        <div class="scanner-header">
+          <div class="scanner-title">
+            <div class="icon-box">
+                <i class="pi pi-qrcode"></i>
+            </div>
+            <div class="title-stack">
+                <span>Scan Barcode</span>
+                <small>Point camera at product</small>
+            </div>
+
+      </div>
+      <button class="pause-badge" (click)="scannerEnabled = !scannerEnabled">
+        <span class="status-dot" [class.paused]="!scannerEnabled"></span>
+        {{ scannerEnabled ? 'Pause' : 'Resume' }}
+      </button>
+    </div>
+
+    <!-- Scanner functionality visually hidden to match the single card design, but active if needed, or we just represent it via the card -->
+     <div class="scanner-viewport-hidden" style="display: none;">
+      @if (scannerEnabled) {
+        <zxing-scanner
+          [formats]="allowedFormats"
+          (scanSuccess)="onCodeResult($event)"
+          (hasDevices)="onHasDevices($event)"
+          (permissionResponse)="onPermissionResponse($event)">
+        </zxing-scanner>
+      }
+    </div>
+  </div>
+
+  <!-- Search & Quick Add Section -->
+  <div class="actions-section">
+    <!-- Mobile/Tablet Search -->
+    <div class="mobile-search-wrapper hidden-desktop">
+        <div class="search-box">
+          <i class="pi pi-search"></i>
+          <input type="text" [(ngModel)]="searchQuery" 
+                 placeholder="Search by name or category..." />
+        </div>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="category-chips">
+      @for (cat of categories; track cat) {
+          <button class="chip-btn" [class.active]="selectedCategory === cat" (click)="selectCategory(cat)">
+              {{ cat }}
+          </button>
+      }
+    </div>
+
+    @if (filteredProducts.length > 0) {
+      <div class="search-results animate-slide-up">
+        @for (product of filteredProducts; track product.id) {
+          <div class="result-item" (click)="addToCart(product); searchQuery = ''">
+            <span class="item-name">{{ product.name }}</span>
+            <span class="item-price">{{ (product.discount ? getDiscountedPrice(product) : product.price) | currency:'INR' }}</span>
+            <i class="pi pi-plus-circle text-primary"></i>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="section-title">
+      <div class="title-with-icon">
+        <span class="lightning-icon">⚡</span>
+        <span>Quick Add Items</span>
+      </div>
+    </div>
+
+    <div class="quick-add-grid">
+      @for (product of quickAddProducts; track product.id) {
+        <div class="quick-card ripple" (click)="addToCart(product, $event)" [class.in-cart]="isInCart(product.id)">
+          
+          <div class="stock-badge" [class.low-stock]="getAvailableStock(product) <= product.minStockLevel" [class.out-of-stock]="getAvailableStock(product) <= 0">
+             {{ getAvailableStock(product) }} left
+          </div>
+
+          <div class="quick-icon">
+            <img [src]="product.imageUrl" [alt]="product.name" />
+          </div>
+          <span class="quick-name">{{ product.name }}</span>
+          <div class="price-row">
+            <span class="quick-price">{{ (product.discount ? getDiscountedPrice(product) : product.price) | currency:'INR' }}</span>
+            
+            @if (getCartQuantity(product.id) === 0) {
+                <button class="add-btn modern-add" (click)="addToCart(product, $event)" [disabled]="getAvailableStock(product) <= 0">
+                    <i class="pi pi-plus"></i> <span class="add-txt">Add</span>
+                </button>
+            } @else {
+                <div class="quantity-stepper" (click)="$event.stopPropagation()">
+                    <button class="stepper-btn" (click)="decrementQuantity(product.id, $event)">
+                        <i class="pi pi-minus"></i>
+                    </button>
+                    <span class="stepper-value">{{ getCartQuantity(product.id) }}</span>
+                    <button class="stepper-btn" (click)="addToCart(product, $event)" [disabled]="getAvailableStock(product) <= 0">
+                        <i class="pi pi-plus"></i>
+                    </button>
+                </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Bottom Cart Status -->
+  <div class="bottom-action-bar mobile-only-footer animate-slide-up">
+    <div class="cart-icon-btn">
+      <i class="pi pi-shopping-cart"></i>
+    </div>
+    
+    <div class="total-info">
+        <span class="label">Balance Total</span>
+        <span class="value">{{ cartService.cartTotal() | currency:'INR' }}</span>
+    </div>
+    
+    <button class="checkout-modern-btn" 
+            [disabled]="cartService.cartCount() === 0" (click)="goToCheckout()">
+            Checkout
+    </button>
+  </div>
+    </div>
+  </div>
+
+  <!-- Right Pane for Tablet / Desktop -->
+  <div class="pos-right-pane">
+    <div class="order-panel-header">
+       <div class="order-title">
+          <i class="pi pi-receipt"></i>
+          <span>Current Order</span>
+       </div>
+       <span class="items-count-badge">{{ cartService.cartCount() }} items</span>
+    </div>
+
+
+    <div class="order-items-list">
+       @if (cartService.cartCount() === 0) {
+           <div class="empty-cart-msg">Your cart is empty</div>
+       }
+       @for (item of cartService.items(); track item.product.id) {
+           <div class="order-item">
+              <img [src]="item.product.imageUrl" class="order-item-img" />
+              <div class="order-item-details">
+                 <span class="order-item-name">{{ item.product.name }}</span>
+                 <span class="order-item-price">{{ (item.product.discount ? getDiscountedPrice(item.product) : item.product.price) | currency:'INR' }} each</span>
+              </div>
+              <div class="quantity-stepper order-stepper">
+                  <button class="stepper-btn" (click)="decrementQuantity(item.product.id, $event)">
+                      <i class="pi pi-minus"></i>
+                  </button>
+                  <span class="stepper-value">{{ item.quantity }}</span>
+                  <button class="stepper-btn" (click)="addToCart(item.product, $event)" [disabled]="getAvailableStock(item.product) <= 0">
+                      <i class="pi pi-plus"></i>
+                  </button>
+              </div>
+           </div>
+       }
+    </div>
+
+    <div class="order-summary-box">
+       <div class="summary-line text-muted">
+          <span>Subtotal</span>
+          <span>{{ cartService.cartTotal() | currency:'INR' }}</span>
+       </div>
+       <div class="summary-line text-muted">
+          <span>CGST (5%)</span>
+          <span>{{ (cartService.cartTotal() * 0.05) | currency:'INR' }}</span>
+       </div>
+       <div class="summary-divider"></div>
+       <div class="summary-line total-line">
+          <span>Total</span>
+          <span>{{ (cartService.cartTotal() * 1.05) | currency:'INR' }}</span>
+       </div>
+       <button class="checkout-modern-btn w-full mt-3" 
+               [disabled]="cartService.cartCount() === 0" (click)="goToCheckout()">
+            Proceed to Checkout
+       </button>
+    </div>
+  </div>
+
+</div>
